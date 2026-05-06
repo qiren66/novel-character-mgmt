@@ -51,7 +51,7 @@ export class AnalysisService {
         const prompt = buildPrompt(key, chapter, report)
         const rawOutput = await this.ai.complete(input.providerId, input.model, prompt, {
           scene: `预解析-${stepTitles[key]}`,
-          maxTokens: key === 'characters' ? 4000 : key === 'plot' ? 3600 : 2600,
+          maxTokens: key === 'characters' ? 16000 : key === 'plot' ? 12000 : 10000,
           temperature: 0.2
         })
         const data = extractJson(rawOutput)
@@ -455,7 +455,7 @@ function extractBalancedJson(text: string, openChar: string, closeChar: string):
 }
 
 export function buildPrompt(step: AnalysisStepKey, chapter: Chapter, report?: AnalysisReport): string {
-  const source = chapter.content.slice(0, 18000)
+  const source = chapter.content
   const common = `你是小说创作助手。重要：你的回复必须是且仅是一个合法的 JSON 对象，不要包含任何 Markdown 格式、代码块标记、解释文字或思考过程。直接输出 JSON，不要用 \`\`\`json\`\`\` 包裹。\n作品片段标题：${chapter.title}\n文本 token 估算：${estimateTokens(source)}\n作品片段：\n${source}`
   if (step === 'characters') {
     return `${common}\n\n任务：分析全部主要人物。输出格式：{"characters":[{"name":"","basics":"","personality":"","habits":"","catchphrases":"","relationships":"","timeline":"","secrets":"","samples":"","appearances":[""]}]}`

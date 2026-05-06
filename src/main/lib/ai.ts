@@ -201,7 +201,21 @@ export class AIService {
           temperature: temperature ?? 0.72 + seed * 0.08
         })
       })
-      if (!response.ok) return `AI 调用失败：HTTP ${response.status}`
+      if (!response.ok) {
+        let errorMsg = `AI 调用失败：HTTP ${response.status}`
+        try {
+          const errorBody = await response.json() as { error?: { message?: string; type?: string } }
+          if (errorBody.error) {
+            const msg = errorBody.error.message || ''
+            if (msg.includes('context_length_exceeded') || msg.includes('maximum context length') || msg.includes('too long')) {
+              errorMsg = `文本超出模型上下文窗口限制，请尝试缩短文本或更换更大上下文的模型。原始错误：${msg}`
+            } else {
+              errorMsg = `AI 调用失败：${msg}`
+            }
+          }
+        } catch { /* ignore json parse error */ }
+        return errorMsg
+      }
       const json = (await response.json()) as { choices?: Array<{ message?: { content?: string } }> }
       return json.choices?.[0]?.message?.content || 'AI 未返回正文内容。'
     } catch (error) {
