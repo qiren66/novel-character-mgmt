@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs'
+import { readFile } from 'node:fs/promises'
 import { basename, extname } from 'node:path'
 import mammoth from 'mammoth'
 import type { ImportResult } from '@shared/types'
@@ -8,7 +8,7 @@ export async function importTextFile(filePath: string): Promise<ImportResult> {
   if (extension === '.txt') {
     return {
       title: basename(filePath, extension),
-      text: readFileSync(filePath, 'utf8'),
+      text: await readFile(filePath, 'utf8'),
       notice: '已导入 TXT。若文本来自第三方作品，仅可用于个人非盈利参考，禁止商业侵权。'
     }
   }

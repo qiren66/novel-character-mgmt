@@ -41,17 +41,18 @@ export class MemoryService {
   }
 
   index(projectId: string, sourceKind: string, sourceId: string, text: string): MemoryChunk[] {
-    const chunks = smartSplit(text).map((chunk) => {
+    const chunks = smartSplit(text)
+    const items = chunks.map((chunk) => {
       const keywords = Array.from(new Set(tokenize(chunk))).slice(0, 30)
-      return this.store.upsert<MemoryChunk>('memoryChunks', {
+      return {
         projectId,
         sourceKind,
         sourceId,
         text: chunk,
         keywords
-      } as MemoryChunk)
+      } as MemoryChunk
     })
-    return chunks
+    return this.store.upsertBatch<MemoryChunk>('memoryChunks', items)
   }
 
   search(projectId: string, query: string, limit = 6): MemoryChunk[] {

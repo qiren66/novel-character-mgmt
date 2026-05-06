@@ -89,6 +89,37 @@ export class SecureStore {
     return entity
   }
 
+  upsertBatch<T extends object>(kind: EntityKind, items: Array<T & Partial<BaseEntity>>): Array<T & BaseEntity> {
+    this.assertKind(kind)
+    const now = new Date().toISOString()
+    const results: Array<T & BaseEntity> = []
+
+    this.db!.run('BEGIN TRANSACTION')
+    try {
+      for (const data of items) {
+        const entity = {
+          ...data,
+          id: data.id || crypto.randomUUID(),
+          createdAt: data.createdAt || now,
+          updatedAt: now
+        } as T & BaseEntity
+        this.db!.run(`INSERT OR REPLACE INTO ${kind} (id, updatedAt, data) VALUES (?, ?, ?)`, [
+          entity.id,
+          entity.updatedAt,
+          JSON.stringify(entity)
+        ])
+        results.push(entity)
+      }
+      this.db!.run('COMMIT')
+    } catch (e) {
+      this.db!.run('ROLLBACK')
+      throw e
+    }
+
+    this.persist()
+    return results
+  }
+
   remove(kind: EntityKind, id: string): void {
     this.assertKind(kind)
     this.db!.run(`DELETE FROM ${kind} WHERE id = ?`, [id])
