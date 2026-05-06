@@ -1,0 +1,77 @@
+{
+  "name": "ai-novel-creator-desktop",
+  "version": "0.1.0",
+  "description": "AI小说创作助手桌面端 MVP",
+  "author": "Local First Novel Studio",
+  "license": "UNLICENSED",
+  "private": true,
+  "type": "module",
+  "main": "out/main/index.js",
+  "scripts": {
+    "dev": "electron-vite dev",
+    "build": "vue-tsc --noEmit && electron-vite build",
+    "test": "vitest run",
+    "package:win": "npm run build && electron-builder --win nsis",
+    "package:mac": "npm run build && electron-builder --mac dmg"
+  },
+  "dependencies": {
+    "@vitejs/plugin-vue": "^5.2.4",
+    "diff-match-patch": "^1.0.5",
+    "docx-preview": "^0.3.7",
+    "lucide-vue-next": "^0.468.0",
+    "mammoth": "^1.12.0",
+    "pinia": "^2.3.0",
+    "sql.js": "^1.12.0",
+    "vue": "^3.5.13",
+    "vue-router": "^4.5.0",
+    "vuedraggable": "^4.1.0",
+    "zod": "^3.24.1"
+  },
+  "devDependencies": {
+    "@electron-toolkit/preload": "^3.0.1",
+    "@electron-toolkit/utils": "^3.0.0",
+    "@types/diff-match-patch": "^1.0.36",
+    "@types/node": "^22.10.2",
+    "@vitejs/plugin-vue-jsx": "^4.1.1",
+    "electron": "^33.2.1",
+    "electron-builder": "^25.1.8",
+    "electron-vite": "^2.3.0",
+    "typescript": "^5.7.2",
+    "vite": "^5.4.11",
+    "vitest": "^2.1.8",
+    "vue-tsc": "^2.2.0"
+  },
+  "build": {
+    "appId": "cn.localfirst.ai-novel-creator",
+    "productName": "AI小说创作助手",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "out/**/*",
+      "resources/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "resources",
+        "to": "resources",
+        "filter": [
+          "**/*"
+        ]
+      }
+    ],
+    "win": {
+      "target": "nsis",
+      "signAndEditExecutable": false
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    },
+    "mac": {
+      "target": "dmg",
+      "category": "public.app-category.productivity"
+    }
+  }
+}
