@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { onMounted, ref, watch } from 'vue'
 import { CheckCircle2 } from 'lucide-vue-next'
 import { useWorkspaceStore } from './stores/workspace'
 import Sidebar from './components/Sidebar.vue'
@@ -18,6 +18,10 @@ import ComplianceDialog from './components/ComplianceDialog.vue'
 const store = useWorkspaceStore()
 const showCompliance = ref(false)
 const booting = ref(true)
+
+watch(() => store.toast, (val) => {
+  if (val) setTimeout(() => { store.toast = '' }, 2000)
+})
 
 onMounted(async () => {
   // [临时注入] 首次启动时自动写入 API Key，注入后自动清除
@@ -49,6 +53,9 @@ function onComplianceAccept() {
     <p>正在初始化本地加密数据库...</p>
   </main>
   <main v-else class="shell">
+    <Transition name="toast">
+      <div v-if="store.toast" class="toast">{{ store.toast }}</div>
+    </Transition>
     <ComplianceDialog :visible="showCompliance" @accept="onComplianceAccept" />
     <Sidebar />
 
@@ -78,3 +85,30 @@ function onComplianceAccept() {
     <RightRail />
   </main>
 </template>
+
+<style scoped>
+.toast {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #2d3748;
+  color: #fff;
+  padding: 12px 24px;
+  border-radius: 8px;
+  font-size: 14px;
+  z-index: 9999;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.toast-enter-active,
+.toast-leave-active {
+  transition: all 0.3s ease;
+}
+
+.toast-enter-from,
+.toast-leave-to {
+  opacity: 0;
+  transform: translateX(-50%) translateY(-10px);
+}
+</style>

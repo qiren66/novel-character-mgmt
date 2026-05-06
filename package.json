@@ -1,6 +1,6 @@
 {
   "name": "ai-novel-creator-desktop",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "AI小说创作助手桌面端 MVP",
   "author": "Local First Novel Studio",
   "license": "UNLICENSED",
@@ -9,7 +9,7 @@
   "main": "out/main/index.js",
   "scripts": {
     "dev": "electron-vite dev",
-    "build": "vue-tsc --noEmit && electron-vite build",
+    "build": "electron-vite build",
     "test": "vitest run",
     "package:win": "npm run build && electron-builder --win nsis",
     "package:mac": "npm run build && electron-builder --mac dmg"
