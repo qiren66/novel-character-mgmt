@@ -75,11 +75,11 @@ export class AnalysisService {
     const foreshadowing = this.store.list<Foreshadowing>('foreshadowing').filter((f) => f.projectId === input.projectId)
     const outline = this.store.list<OutlineNode>('outlineNodes').filter((o) => o.projectId === input.projectId)
 
-    const fullText = chapters.map((c) => c.content).join('\n\n').slice(0, 60000)
+    const fullText = chapters.map((c) => c.content).join('\n\n')
     const contextSummary = `已知人物：${characters.map((c) => c.name).join('、') || '暂无'}\n世界观规则：${worldRules.map((w) => w.title).join('、') || '暂无'}\n伏笔：${foreshadowing.map((f) => f.title).join('、') || '暂无'}\n大纲节点：${outline.length}个`
 
     // 人物弧光分析
-    const arcPrompt = `你是小说创作助手。基于以下作品全文和人物信息，分析每个人物的弧光变化。\n\n${contextSummary}\n\n全文片段：\n${fullText.slice(0, 30000)}\n\n任务：分析每个人物的成长弧光。输出格式：{"characterArcs":[{"name":"","arcType":"","startingState":"","keyEvents":[""],"endingState":"","growthSummary":"","oocRisk":""}]}\narcType可选：成长型、堕落型、扁平型、反转型`
+    const arcPrompt = `你是小说创作助手。基于以下作品全文和人物信息，分析每个人物的弧光变化。\n\n${contextSummary}\n\n全文片段：\n${fullText}\n\n任务：分析每个人物的成长弧光。输出格式：{"characterArcs":[{"name":"","arcType":"","startingState":"","keyEvents":[""],"endingState":"","growthSummary":"","oocRisk":""}]}\narcType可选：成长型、堕落型、扁平型、反转型`
 
     const arcResult = await this.ai.complete(input.providerId, input.model, arcPrompt, {
       scene: '深度解析-人物弧光',
@@ -88,7 +88,7 @@ export class AnalysisService {
     })
 
     // 爽点/悬念分布分析
-    const pacePrompt = `你是小说创作助手。基于以下作品全文，分析爽点和悬念的分布。\n\n全文片段：\n${fullText.slice(0, 30000)}\n\n任务：分析爽点和悬念的分布密度和节奏。输出格式：{"paceAnalysis":{"overallPace":"","paceScore":0,"climaxPoints":[{"chapter":"","description":"","intensity":0}],"suspensePoints":[{"chapter":"","description":"","tensionLevel":0}],"pacingIssues":[""],"suggestions":[""]}}\npaceScore 1-10，intensity 1-10，tensionLevel 1-10`
+    const pacePrompt = `你是小说创作助手。基于以下作品全文，分析爽点和悬念的分布。\n\n全文片段：\n${fullText}\n\n任务：分析爽点和悬念的分布密度和节奏。输出格式：{"paceAnalysis":{"overallPace":"","paceScore":0,"climaxPoints":[{"chapter":"","description":"","intensity":0}],"suspensePoints":[{"chapter":"","description":"","tensionLevel":0}],"pacingIssues":[""],"suggestions":[""]}}\npaceScore 1-10，intensity 1-10，tensionLevel 1-10`
 
     const paceResult = await this.ai.complete(input.providerId, input.model, pacePrompt, {
       scene: '深度解析-爽点分布',
@@ -97,7 +97,7 @@ export class AnalysisService {
     })
 
     // 诊断报告
-    const diagPrompt = `你是小说创作助手。基于以下作品信息和全文，生成完整诊断报告。\n\n${contextSummary}\n\n全文片段：\n${fullText.slice(0, 20000)}\n\n任务：生成内容优缺点诊断报告。输出格式：{"diagnosis":{"strengths":[""],"weaknesses":[""],"characterConsistency":0,"plotLogic":0,"pacing":0,"worldConsistency":0,"overallScore":0,"criticalIssues":[""],"improvementSuggestions":[""]}}\n评分 1-10`
+    const diagPrompt = `你是小说创作助手。基于以下作品信息和全文，生成完整诊断报告。\n\n${contextSummary}\n\n全文片段：\n${fullText}\n\n任务：生成内容优缺点诊断报告。输出格式：{"diagnosis":{"strengths":[""],"weaknesses":[""],"characterConsistency":0,"plotLogic":0,"pacing":0,"worldConsistency":0,"overallScore":0,"criticalIssues":[""],"improvementSuggestions":[""]}}\n评分 1-10`
 
     const diagResult = await this.ai.complete(input.providerId, input.model, diagPrompt, {
       scene: '深度解析-诊断报告',

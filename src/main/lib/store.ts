@@ -168,7 +168,7 @@ export class SecureStore {
       ['智谱AI兼容接口', 'openai-compatible', 'https://open.bigmodel.cn/api/paas/v4', 'glm-4'],
       ['月之暗面兼容接口', 'openai-compatible', 'https://api.moonshot.cn/v1', 'moonshot-v1-8k'],
       ['MiniMax 海螺AI', 'openai-compatible', 'https://api.minimax.chat/v1', 'MiniMax-Text-01'],
-      ['小米 MiMo', 'openai-compatible', 'https://api.xiaomimimo.com/v1', 'mimo-v2.5'],
+      ['小米 MiMo', 'openai-compatible', 'https://api.xiaomimimo.com/v1', 'mimo-v2.5-pro'],
       ['DeepSeek', 'openai-compatible', 'https://api.deepseek.com/v1', 'deepseek-chat']
     ] as const
     // 只添加还不存在的预设

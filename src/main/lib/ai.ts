@@ -51,7 +51,7 @@ export class AIService {
       this.logCall(provider.id, input.model, input.scene, prompt, '已被前置审核拦截', true)
       return { variants: [], issues: preIssues, prompt, blocked: true }
     }
-    if (estimateTokens(prompt) + input.maxTokens > 24000) {
+    if (estimateTokens(prompt) + input.maxTokens > 1000000) {
       preIssues.push({
         ...preIssues[0],
         id: crypto.randomUUID(),
